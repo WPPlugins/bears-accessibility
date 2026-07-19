@@ -3,7 +3,7 @@ Contributors: kristofvarga, csbalazs
 Tags: gutenberg, accessibility, repair, tool, a11y
 Requires at least: 6.6
 Tested up to: 7.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,3 +22,12 @@ The operation of the plugin is tightly integrated into the WordPress editorial i
 
 == Installation ==
 After downloading and activating the plugin, go to any blog post or page, and the universal-access-alt (accessibility) icon will appear on the SideBar panel on the top right corner. By clicking it, the plugin automatically starts scanning the content for accessibility issues.
+
+== Changelog ==
+
+= 1.0.1 =
+* Fix: Corrected script translation initialization to properly load language packs in the block editor.
+* Fix: CSS Flex alignment for the bottom buttons.
+
+= 1.0.0 =
+* Initial release.
