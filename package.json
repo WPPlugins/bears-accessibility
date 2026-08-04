@@ -1,6 +1,6 @@
 {
   "name": "bears-accessibility",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "main": "index.js",
   "scripts": {
     "build": "wp-scripts build",
@@ -12,5 +12,8 @@
   "description": "A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.",
   "devDependencies": {
     "@wordpress/scripts": "^32.4.1"
+  },
+  "dependencies": {
+    "@wordpress/icons": "^15.3.0"
   }
 }

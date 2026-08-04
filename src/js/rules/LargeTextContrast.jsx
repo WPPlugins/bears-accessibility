@@ -1,14 +1,15 @@
-import { useState, useEffect } from "@wordpress/element";
+import { useEffect, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { Button, ColorPicker, Notice } from "@wordpress/components";
+import { ColorPicker, Notice } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { calculateContrast, getParentWithBackground } from "../ColorHelper";
+import ApplyButton from "../ApplyButton";
 
 const FONT_WEIGHT_BOLD = 700;
 const FONT_SIZE_NORMAL = 18 * (4 / 3);
 const FONT_SIZE_NORMAL_WHEN_BOLD = 14 * (4 / 3);
-const REQUIRED_CONTRAST = 4.5;
+const REQUIRED_CONTRAST = 3;
 
 const FixComponent = ({
   block,
@@ -27,18 +28,23 @@ const FixComponent = ({
     const contrast = calculateContrast(color, backgroundColor);
 
     if (
-      (fontSize <= FONT_SIZE_NORMAL && fontWeight < FONT_WEIGHT_BOLD) ||
-      (fontSize <= FONT_SIZE_NORMAL_WHEN_BOLD && fontWeight >= FONT_WEIGHT_BOLD)
-    ) {
+      (fontSize > FONT_SIZE_NORMAL && fontWeight < FONT_WEIGHT_BOLD) ||
+      (fontSize > FONT_SIZE_NORMAL_WHEN_BOLD && fontWeight >= FONT_WEIGHT_BOLD)
+    )
       setSmallContrast(contrast < REQUIRED_CONTRAST);
-    } else {
+    else {
       setSmallContrast(false);
     }
   }, [color]);
 
   return (
     <div>
-      <p>{__("Change the color of the element to increase it's contrast.", "bears-accessibility")}</p>
+      <p>
+        {__(
+          "Change the color of the element to increase it's contrast.",
+          "bears-accessibility",
+        )}
+      </p>
       <ColorPicker
         color={color}
         onChange={(val) => {
@@ -56,10 +62,8 @@ const FixComponent = ({
           {__("The contrast is still too small!", "bears-accessibility")}
         </Notice>
       </div>
-
-      <Button
+      <ApplyButton
         disabled={smallContrast}
-        variant="secondary"
         onClick={() => {
           if (block.name == "core/social-links") {
             updateBlockAttributes(block.clientId, {
@@ -87,17 +91,14 @@ const FixComponent = ({
               textColor: undefined,
             });
           }
-
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+      />
     </div>
   );
 };
 
-const SmallTextContrast = (block, iframeBody, editorSettings) => {
+const LargeTextContrast = (block, iframeBody, editorSettings) => {
   let backgroundColor = null,
     fontWeight = null,
     fontSize = null,
@@ -105,10 +106,10 @@ const SmallTextContrast = (block, iframeBody, editorSettings) => {
 
   const isValid = () => {
     const element = iframeBody.querySelector(
-      `[data-block="${block.clientId}"]`
+      `[data-block="${block.clientId}"]`,
     );
     if (!element || block.name == "core/social-link") return;
-    
+
     const backgroundElement = getParentWithBackground(element);
     if (!backgroundElement) return;
 
@@ -129,7 +130,7 @@ const SmallTextContrast = (block, iframeBody, editorSettings) => {
       backgroundColor = presetColors.find(
         (c) =>
           c.slug == block.attributes.backgroundColor ||
-          c.slug == block.attributes?.iconBackgroundColor
+          c.slug == block.attributes?.iconBackgroundColor,
       ).color;
     } else {
       backgroundColor =
@@ -147,35 +148,38 @@ const SmallTextContrast = (block, iframeBody, editorSettings) => {
       elementColor = presetColors.find(
         (c) =>
           c.slug == block.attributes.textColor ||
-          c.slug == block.attributes?.iconColor
+          c.slug == block.attributes?.iconColor,
       ).color;
     } else {
       elementColor = window.getComputedStyle(element).color;
     }
 
     fontSize = parseFloat(
-      window.getComputedStyle(element).fontSize.replace(/px/g, "")
+      window.getComputedStyle(element).fontSize.replace(/px/g, ""),
     );
     fontWeight = parseInt(window.getComputedStyle(element).fontWeight);
     const contrast = calculateContrast(elementColor, backgroundColor);
 
     if (
-      (fontSize <= FONT_SIZE_NORMAL && fontWeight < FONT_WEIGHT_BOLD) ||
-      (fontSize <= FONT_SIZE_NORMAL_WHEN_BOLD && fontWeight >= FONT_WEIGHT_BOLD)
+      (fontSize > FONT_SIZE_NORMAL && fontWeight < FONT_WEIGHT_BOLD) ||
+      (fontSize > FONT_SIZE_NORMAL_WHEN_BOLD && fontWeight >= FONT_WEIGHT_BOLD)
     )
       return contrast < REQUIRED_CONTRAST;
 
     return;
   };
-
   if (!isValid()) {
     return null;
   }
 
-  const what =
-    __("Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1.", "bears-accessibility");
-  const why =
-    __("Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision.", "bears-accessibility");
+  const what = __(
+    "Text larger than 18pt (or bold 14pt) should display a minimum contrast ratio of 3:1.",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision.",
+    "bears-accessibility",
+  );
 
   return {
     what,
@@ -194,4 +198,4 @@ const SmallTextContrast = (block, iframeBody, editorSettings) => {
   };
 };
 
-export default SmallTextContrast;
+export default LargeTextContrast;
